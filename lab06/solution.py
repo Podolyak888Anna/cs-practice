@@ -12,6 +12,24 @@ def count_by_extension(paths):
     return extensions
 
 
+# Функция ищет путь с наибольшей вложенностью. 
+# Если вложенность одинаковая, выбирает первый по алфавиту.
+def deepest_path(paths):
+    if not paths:
+        return ""
+        
+    best_path = ""
+    max_depth = -1
+    
+    for path in paths:
+        depth = path.count('/')
+        
+        if depth > max_depth or (depth == max_depth and path < best_path):
+            max_depth = depth
+            best_path = path
+            
+    return best_path
+
 def deepest_path(paths):
     if not paths:
         return ""
