@@ -81,3 +81,23 @@ def merge_by_key(rows, extra, key='id'):
 def records_to_json(records):
     return json.dumps(records, sort_keys=True, indent=2, ensure_ascii=False) 
 
+def merge_by_key(rows, extra, key='id'):
+    result = []
+    for row in rows:
+        new_row = dict(row)
+        row_key = new_row.get(key)
+        
+        if row_key in extra:
+            extra_data = extra[row_key]
+            for k, v in extra_data.items():
+                if k not in new_row:
+                    new_row[k] = v
+                    
+        result.append(new_row)
+    return result
+
+
+def records_to_json(records):
+    return json.dumps(records, sort_keys=True, indent=2, ensure_ascii=False)
+
+
