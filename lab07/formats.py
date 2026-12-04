@@ -1,26 +1,83 @@
-# def csv_to_records(text):
-#     data = [] 
-#     head, *lines = text.split("/n")
-#     head = head.split(",") 
-#     for line in lines: 
-#         line = line.split(",") 
-#         record = {}
-#         for i in range(len(line)):
-#             record[head[i]] = line[i] 
-#         data.append(record)
-#     return data 
-# print(csv_to_records("id,город/n1,Азов/n2,Шахты")) 
+import json
+
+def csv_to_records(text):
+    data = []
+    lines = text.strip().split('\n')
+    if not lines:
+        return data
+        
+    head = lines[0].split(",")
+    
+    for line in lines[1:]:
+        if not line.strip():
+            continue
+        values = line.split(",")
+        record = {}
+        for i in range(len(head)):
+            if i < len(values):
+                record[head[i]] = values[i].strip()
+            else:
+                record[head[i]] = ""
+        data.append(record)
+    return data
+
 
 def parse_settings(lines):
     records = {}
+    current_list_key = None
+    
     for line in lines:
-        if line[0] == "#": 
-            continue 
-        key, value = line.split(":")
-        records[key] = value.strip()
-    return records 
+        line = line.strip()
+        if not line or line.startswith('#'):
+            continue
+            
+        if line.startswith('-'):
+            if current_list_key:
+                val = line[1:].strip()
+                records[current_list_key].append(val)
+            continue
+            
+        if ':' in line:
+            key, value = line.split(':', 1)
+            key = key.strip()
+            value = value.strip()
+            
+            if not value:
+                current_list_key = key
+                records[key] = []
+            else:
+                current_list_key = None
+                if value.lower() in ('true', 'yes'):
+                    records[key] = True
+                elif value.lower() in ('false', 'no'):
+                    records[key] = False
+                else:
+                    try:
+                        if '.' in value:
+                            records[key] = float(value)
+                        else:
+                            records[key] = int(value)
+                    except ValueError:
+                        records[key] = value
+    return records
 
 
-print(parse_settings(["# отчёт", "title: Отчёт за март", "decimals: 1", "active: true", "columns: "] )) 
+def merge_by_key(rows, extra, key='id'):
+    result = []
+    for row in rows:
+        new_row = dict(row)
+        row_key = new_row.get(key)
+        
+        if row_key in extra:
+            extra_data = extra[row_key]
+            for k, v in extra_data.items():
+                if k not in new_row:
+                    new_row[k] = v
+                    
+        result.append(new_row)
+    return result
 
+
+def records_to_json(records):
+    return json.dumps(records, sort_keys=True, indent=2, ensure_ascii=False) 
 
