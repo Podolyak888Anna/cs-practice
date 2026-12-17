@@ -21,27 +21,23 @@ def csv_to_records(text):
         data.append(record)
     return data
 
-
 def parse_settings(lines):
     records = {}
     current_list_key = None
     
     for line in lines:
-        # Убираем комментарий в конце строки (всё после #)
+        # Отрезаем комментарий (всё после #)
         line = line.split('#', 1)[0].strip()
         
-        # Если строка пустая — пропускаем
         if not line:
             continue
             
-        # Если это элемент списка
         if line.startswith('-'):
             if current_list_key:
                 val = line[1:].strip()
                 records[current_list_key].append(val)
             continue
             
-        # Если это пара ключ: значение
         if ':' in line:
             key, value = line.split(':', 1)
             key = key.strip()
@@ -53,23 +49,19 @@ def parse_settings(lines):
             else:
                 current_list_key = None
                 
-                # Проверяем булевы значения
                 if value.lower() in ('true', 'yes'):
                     records[key] = True
                 elif value.lower() in ('false', 'no'):
                     records[key] = False
                 else:
-                    # Заменяем запятую на точку для чисел
-                    value_num = value.replace(',', '.')
                     try:
-                        if '.' in value_num:
-                            records[key] = float(value_num)
+                        if '.' in value:
+                            records[key] = float(value)
                         else:
-                            records[key] = int(value_num)
+                            records[key] = int(value)
                     except ValueError:
                         records[key] = value
     return records
-
 
 def merge_by_key(rows, extra, key='id'):
     result = []
@@ -107,6 +99,4 @@ def merge_by_key(rows, extra, key='id'):
 
 
 def records_to_json(records):
-    return json.dumps(records, sort_keys=True, indent=2, ensure_ascii=False)
-
-
+    return json.dumps(records, sort_keys=True, indent=2, ensure_ascii=False) 
