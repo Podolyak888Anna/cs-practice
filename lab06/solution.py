@@ -3,17 +3,20 @@ def count_by_extension(paths):
     for path in paths:
         file_name = path.split("/")[-1]
         
-        if "." in file_name:
-            extension = file_name.split(".")[-1].lower()
-        else:
+        # Ищем последнюю точку
+        dot_idx = file_name.rfind('.')
+        
+        # Если точки нет, ИЛИ точка стоит в самом начале (скрытый файл типа .gitignore),
+        # то расширения нет
+        if dot_idx <= 0:
             extension = ""
+        else:
+            extension = file_name[dot_idx + 1:].lower()
             
         extensions[extension] = extensions.get(extension, 0) + 1
     return extensions
 
 
-# Функция ищет путь с наибольшей вложенностью. 
-# Если вложенность одинаковая, выбирает первый по алфавиту.
 def deepest_path(paths):
     if not paths:
         return ""
