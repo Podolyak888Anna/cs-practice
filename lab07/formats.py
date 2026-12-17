@@ -6,7 +6,7 @@ def csv_to_records(text):
     if not lines:
         return data
         
-    head = lines[0].split(",")
+    head = [h.strip() for h in lines[0].split(",")] 
     
     for line in lines[1:]:
         if not line.strip():
@@ -42,6 +42,9 @@ def parse_settings(lines):
             key = key.strip()
             value = value.strip()
             
+            if '#' in value:
+                value = value.split('#', 1)[0].strip()
+            
             if not value:
                 current_list_key = key
                 records[key] = []
@@ -52,11 +55,13 @@ def parse_settings(lines):
                 elif value.lower() in ('false', 'no'):
                     records[key] = False
                 else:
+                    # Заменяем запятую на точку для чисел
+                    value_num = value.replace(',', '.')
                     try:
-                        if '.' in value:
-                            records[key] = float(value)
+                        if '.' in value_num:
+                            records[key] = float(value_num)
                         else:
-                            records[key] = int(value)
+                            records[key] = int(value_num)
                     except ValueError:
                         records[key] = value
     return records
