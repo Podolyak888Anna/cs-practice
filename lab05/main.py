@@ -18,7 +18,7 @@ def main():
     counts = count_levels(lines)
     errors = top_errors(lines, 3)
 
-    total_parsed = sum(counts.values()) - counts.get("BROKEN", 0)
+    total_parsed = len([line for line in lines if line.strip()])
     errors_count = counts.get("ERROR", 0)
     broken_count = counts.get("BROKEN", 0)
 
