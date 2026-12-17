@@ -1,12 +1,13 @@
 def parse_event(line):
-    parts = line.strip().split()
+    parts = line.strip().split(maxsplit=2)
     
-    if len(parts) < 3:
-        raise ValueError("Недостаточно частей в строке")
+    # Разрешаем сообщению быть пустым (достаточно 2 частей: время и уровень)
+    if len(parts) < 2:
+        raise ValueError("Мало частей")
         
     time = parts[0]
     level = parts[1]
-    message = ' '.join(parts[2:])
+    message = parts[2] if len(parts) == 3 else ""
     
     valid_levels = {"DEBUG", "INFO", "WARNING", "ERROR"}
     if level not in valid_levels:
