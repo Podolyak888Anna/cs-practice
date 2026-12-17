@@ -12,10 +12,13 @@ def parse_record(line):
     if not city or not date:
         raise ValueError("Пустой город или дата")
         
+    temp = temp.strip().replace(",", ".")
+
     try:
         temp_float = float(temp)
     except ValueError:
         raise ValueError("Температура не число")
+
         
     return {"city": city, "temperature": temp_float, "date": date}
 
@@ -63,4 +66,4 @@ def warmest_city(records):
             best_temp = avg_temp
             best_city = city
             
-    return best_city
+    return best_city 
