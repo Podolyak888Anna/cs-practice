@@ -27,29 +27,33 @@ def parse_settings(lines):
     current_list_key = None
     
     for line in lines:
-        line = line.strip()
-        if not line or line.startswith('#'):
+        # Убираем комментарий в конце строки (всё после #)
+        line = line.split('#', 1)[0].strip()
+        
+        # Если строка пустая — пропускаем
+        if not line:
             continue
             
+        # Если это элемент списка
         if line.startswith('-'):
             if current_list_key:
                 val = line[1:].strip()
                 records[current_list_key].append(val)
             continue
             
+        # Если это пара ключ: значение
         if ':' in line:
             key, value = line.split(':', 1)
             key = key.strip()
             value = value.strip()
-            
-            if '#' in value:
-                value = value.split('#', 1)[0].strip()
             
             if not value:
                 current_list_key = key
                 records[key] = []
             else:
                 current_list_key = None
+                
+                # Проверяем булевы значения
                 if value.lower() in ('true', 'yes'):
                     records[key] = True
                 elif value.lower() in ('false', 'no'):
